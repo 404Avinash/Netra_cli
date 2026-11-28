@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NETRA_CLI — Network &amp; Endpoint Threat &amp; Resilience Assessor</title>
+  <meta name="description" content="Lightweight, zero-dependency Local Laptop Network & Threat Guardian and Remote Perimeter Security Auditor built with pure Python stdlib." />
+  <meta property="og:title" content="NETRA_CLI — Network & Endpoint Threat & Resilience Assessor" />
+  <meta property="og:description" content="Zero-dependency local laptop threat guardian, btop-style live radar, and remote perimeter security auditor." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080c12;
+      --bg-elevated: #0e141f;
+      --bg-card: #121a27;
+      --bg-terminal: #0a0f18;
+      --border: #1e293b;
+      --border-bright: #2e3f5b;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #22d3ee;
+      --accent-glow: rgba(34, 211, 238, 0.16);
+      --green: #34d399;
+      --green-bg: rgba(52, 211, 153, 0.12);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.12);
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.14);
+      --purple: #a78bfa;
+      --purple-bg: rgba(167, 139, 250, 0.14);
+      --blue: #60a5fa;
+      --blue-bg: rgba(96, 165, 250, 0.12);
+      --radius: 12px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Subtle grid backdrop */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 0%, rgba(34, 211, 238, 0.08), transparent 40%),
+        radial-gradient(circle at 80% 10%, rgba(52, 211, 153, 0.06), transparent 35%),
+        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(8, 12, 18, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+      letter-spacing: 0.04em;
+    }
+    .brand:hover { text-decoration: none; }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 12px var(--green);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.9rem;
+    }
+    .nav-links a {
+      color: var(--text-muted);
+      font-weight: 500;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-bright);
+      color: var(--text) !important;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .nav-cta:hover {
+      border-color: var(--accent);
+      background: rgba(34, 211, 238, 0.08);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 48px;
+      text-align: center;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid var(--border-bright);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+    }
+    .badge.green { color: var(--green); border-color: rgba(52, 211, 153, 0.35); background: var(--green-bg); }
+    .badge.cyan { color: var(--accent); border-color: rgba(34, 211, 238, 0.35); background: var(--accent-glow); }
+    .badge.blue { color: var(--blue); border-color: rgba(96, 165, 250, 0.35); background: var(--blue-bg); }
+
+    .ascii-logo {
+      display: inline-block;
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: clamp(0.56rem, 1.45vw, 0.92rem);
+      line-height: 1.18;
+      color: var(--accent);
+      text-shadow: 0 0 24px rgba(34, 211, 238, 0.35);
+      margin-bottom: 18px;
+      user-select: all;
+    }
+    .hero h1 {
+      font-size: clamp(1.9rem, 4vw, 3.1rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, #f8fafc 30%, #22d3ee 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      max-width: 720px;
+      margin: 0 auto 30px;
+      font-size: 1.08rem;
+      color: var(--text-muted);
+    }
+
+    /* Quick install box */
+    .install-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      max-width: 740px;
+      margin: 0 auto 24px;
+      padding: 12px 14px 12px 18px;
+      background: var(--bg-terminal);
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      text-align: left;
+    }
+    .install-bar code {
+      overflow-x: auto;
+      white-space: nowrap;
+      color: var(--text);
+      scrollbar-width: none;
+    }
+    .install-bar .prompt { color: var(--green); margin-right: 8px; user-select: none; }
+    .copy-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-bright);
+      background: var(--bg-card);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .copy-btn.copied { border-color: var(--green); color: var(--green); background: var(--green-bg); }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: transform 0.12s, box-shadow 0.15s, border-color 0.15s;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #06b6d4, #22d3ee);
+      color: #06131c;
+      box-shadow: 0 8px 24px rgba(34, 211, 238, 0.25);
+    }
+    .btn-secondary {
+      background: var(--bg-card);
+      border: 1px solid var(--border-bright);
+      color: var(--text);
+    }
+    .btn-secondary:hover { border-color: var(--accent); }
+
+    /* Sections */
+    section { padding: 56px 0; }
+    .section-header { margin-bottom: 32px; }
+    .section-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .section-header h2 {
+      font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .section-header p { color: var(--text-muted); max-width: 680px; }
+
+    /* Interactive Terminal */
+    .terminal-shell {
+      background: var(--bg-terminal);
+      border: 1px solid var(--border-bright);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .terminal-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: #0f1724;
+      border-bottom: 1px solid var(--border);
+    }
+    .window-dots { display: flex; gap: 7px; align-items: center; }
+    .window-dots span {
+      width: 11px; height: 11px; border-radius: 50%;
+    }
+    .dot-r { background: #ef4444; }
+    .dot-y { background: #f59e0b; }
+    .dot-g { background: #10b981; }
+
+    .term-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .term-tab {
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .term-tab:hover { color: var(--text); background: rgba(255, 255, 255, 0.04); }
+    .term-tab.active {
+      color: var(--accent);
+      background: var(--accent-glow);
+      border-color: rgba(34, 211, 238, 0.35);
+    }
+    .terminal-body {
+      padding: 20px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      line-height: 1.5;
+      min-height: 360px;
+    }
+    .terminal-body pre { margin: 0; white-space: pre; }
+    .t-cyan { color: var(--accent); }
+    .t-green { color: var(--green); }
+    .t-amber { color: var(--amber); }
+    .t-red { color: var(--red); }
+    .t-dim { color: var(--text-dim); }
+    .t-bold { font-weight: 700; color: #f8fafc; }
+
+    /* Feature Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .card:hover { border-color: var(--border-bright); transform: translateY(-2px); }
+    .card-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--accent-glow);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 14px;
+    }
+    .card h3 { font-size: 1.08rem; font-weight: 700; margin-bottom: 8px; }
+    .card p { color: var(--text-muted); font-size: 0.92rem; }
+    .card code {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(34, 211, 238, 0.1);
+      color: var(--accent);
+    }
+
+    /* Code blocks */
+    .code-card {
+      background: var(--bg-terminal);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .code-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: #0f1724;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .code-card pre {
+      padding: 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .comment { color: var(--text-dim); }
+
+    /* Pipeline / Architecture */
+    .arch-flow {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .flow-step {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .flow-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .flow-step h4 { font-size: 0.95rem; margin-bottom: 6px; }
+    .flow-step p { font-size: 0.84rem; color: var(--text-muted); }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: #0f1724;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+    tr:last-child td { border-bottom: none; }
+    td code {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--accent);
+      background: rgba(34, 211, 238, 0.08);
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    .sev {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 700;
+    }
+    .sev-crit { background: var(--purple-bg); color: var(--purple); }
+    .sev-high { background: var(--red-bg); color: var(--red); }
+    .sev-med { background: var(--amber-bg); color: var(--amber); }
+    .sev-low { background: var(--blue-bg); color: var(--blue); }
+
+    /* Footer */
+    footer {
+      margin-top: 48px;
+      padding: 36px 0;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 20px; }
+
+    @media (max-width: 760px) {
+      .nav-links { display: none; }
+      .hero { padding: 48px 0 32px; }
+      .terminal-body { font-size: 0.7rem; padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-inner">
+      <a class="brand" href="#">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>NETRA_CLI</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#preview">Live Preview</a>
+        <a href="#features">Capabilities</a>
+        <a href="#install">Install</a>
+        <a href="#usage">Usage</a>
+        <a href="#architecture">Swytchcode</a>
+        <a href="#controls">Controls</a>
+      </nav>
+      <a class="nav-cta" href="https://github.com/404Avinash/Netra_cli" target="_blank" rel="noopener">
+        GitHub Repo ↗
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="badges">
+          <span class="badge green">0 External Dependencies</span>
+          <span class="badge cyan">Python 3.10 · 3.11 · 3.12</span>
+          <span class="badge green">80 Unit Tests Passing</span>
+          <span class="badge blue">MIT License</span>
+        </div>
+
+        <pre class="ascii-logo" aria-label="NETRA_CLI">  _   _ _____ _____ ____      _       ____ _     ___
+ | \ | | ____|_   _|  _ \    / \     / ___| |   |_ _|
+ |  \| |  _|   | | | |_) |  / _ \   | |   | |    | |
+ | |\  | |___  | | |  _ &lt;  / ___ \  | |___| |___ | |
+ |_| \_|_____| |_| |_| \_\/_/   \_\  \____|_____|___|
+      Network &amp; Endpoint Threat &amp; Resilience Assessor</pre>
+
+        <h1>Zero-Dependency Local Threat Guardian &amp; Perimeter Auditor</h1>
+        <p class="hero-sub">
+          Audit exposed local ports, live bandwidth, SSH &amp; <code>.env</code> hygiene, and external TLS/HTTP security headers in sub-seconds. Inspired by <strong>Trivy</strong> and <strong>btop</strong>—built purely with Python's standard library.
+        </p>
+
+        <div class="install-bar">
+          <code><span class="prompt">$</span>curl -sSL https://raw.githubusercontent.com/404Avinash/Netra_cli/main/install.sh | bash</code>
+          <button class="copy-btn" data-copy="curl -sSL https://raw.githubusercontent.com/404Avinash/Netra_cli/main/install.sh | bash">Copy</button>
+        </div>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#install">Get Started</a>
+          <a class="btn btn-secondary" href="#preview">Explore Terminal Output</a>
+          <a class="btn btn-secondary" href="https://github.com/404Avinash/Netra_cli/issues/1" target="_blank" rel="noopener">Live Issue #1 Demo ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Terminal Preview -->
+    <section id="preview">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Interactive Preview</div>
+          <h2>See NETRA_CLI in Action</h2>
+          <p>Switch between local host threat audits, the live curses radar, remote perimeter checks, and baseline drift detection.</p>
+        </div>
+
+        <div class="terminal-shell">
+          <div class="terminal-bar">
+            <div class="window-dots" aria-hidden="true">
+              <span class="dot-r"></span>
+              <span class="dot-y"></span>
+              <span class="dot-g"></span>
+            </div>
+            <div class="term-tabs" role="tablist">
+              <button class="term-tab active" role="tab" aria-selected="true" data-tab="local">$ netra</button>
+              <button class="term-tab" role="tab" aria-selected="false" data-tab="top">$ netra top</button>
+              <button class="term-tab" role="tab" aria-selected="false" data-tab="remote">$ netra github.com</button>
+              <button class="term-tab" role="tab" aria-selected="false" data-tab="compare">$ netra compare</button>
+            </div>
+          </div>
+          <div class="terminal-body" id="terminal-output"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Capabilities -->
+    <section id="features">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Core Capabilities</div>
+          <h2>Four Modes, One Portable CLI</h2>
+          <p>Invoke bare <code>netra</code> for instant local host posture, pass any domain for perimeter auditing, or lock versioned security baselines.</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-icon">01</div>
+            <h3>Local Laptop Threat Guardian</h3>
+            <p>
+              Running bare <code>netra</code> audits your machine in sub-seconds. Flags publicly bound ports (<code>0.0.0.0</code> / <code>*</code>) exposing Redis, Postgres, debuggers, or dev servers, samples <code>/proc/net/dev</code> bandwidth, detects C2/miner ports, and checks SSH key &amp; <code>.env</code> hygiene.
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-icon">02</div>
+            <h3>Remote Perimeter Auditor</h3>
+            <p>
+              Run <code>netra github.com</code> to inspect external endpoints for HTTP → HTTPS downgrade risks, TLS certificate expiration windows, and RFC-compliant headers (HSTS, CSP, <code>X-Content-Type-Options</code>, <code>Referrer-Policy</code>).
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-icon">03</div>
+            <h3>btop-Style Live Interactive Radar</h3>
+            <p>
+              Launch <code>netra top</code> for a full-screen curses dashboard showing real-time RX/TX rates, socket exposure matrix, top outbound processes, and instant hotkeys: <code>[r]</code> refresh, <code>[s]</code> save baseline, <code>[q]</code> quit.
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-icon">04</div>
+            <h3>Baseline Drift &amp; Swytchcode Dispatch</h3>
+            <p>
+              Lock benchmarks into <code>.netra/baselines/</code> with <code>netra baseline save</code>, catch regressions with <code>netra compare</code> (exits <code>1</code> on drift), and dispatch GitHub issues via Swytchcode without hardcoded PATs.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Installation -->
+    <section id="install">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Installation</div>
+          <h2>Up and Running in 10 Seconds</h2>
+          <p>Zero <code>pip</code> dependencies required. Install globally without root, via pip/pipx, or run <code>netra.py</code> standalone.</p>
+        </div>
+
+        <div class="grid-3">
+          <div class="code-card">
+            <div class="code-card-head">
+              <span>Method A · One-Line Installer</span>
+              <button class="copy-btn" data-copy="curl -sSL https://raw.githubusercontent.com/404Avinash/Netra_cli/main/install.sh | bash">Copy</button>
+            </div>
+            <pre><span class="comment"># Installs to ~/.local/bin/netra (no sudo)</span>
+curl -sSL https://raw.githubusercontent.com/404Avinash/Netra_cli/main/install.sh | bash
+
+<span class="comment"># Run from anywhere</span>
+netra
+netra github.com</pre>
+          </div>
+
+          <div class="code-card">
+            <div class="code-card-head">
+              <span>Method B · Pip / Pipx</span>
+              <button class="copy-btn" data-copy="git clone https://github.com/404Avinash/Netra_cli.git && cd Netra_cli && pip install -e .">Copy</button>
+            </div>
+            <pre>git clone https://github.com/404Avinash/Netra_cli.git
+cd Netra_cli
+
+<span class="comment"># Editable pip or isolated pipx</span>
+pip install -e .
+<span class="comment"># or: pipx install .</span></pre>
+          </div>
+
+          <div class="code-card">
+            <div class="code-card-head">
+              <span>Method C · Portable Standalone</span>
+              <button class="copy-btn" data-copy="git clone https://github.com/404Avinash/Netra_cli.git && cd Netra_cli && python3 netra.py">Copy</button>
+            </div>
+            <pre>git clone https://github.com/404Avinash/Netra_cli.git
+cd Netra_cli
+
+<span class="comment"># Pure Python 3.10+ stdlib</span>
+python3 netra.py</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Usage Guide -->
+    <section id="usage">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Command Reference</div>
+          <h2>Everyday Workflows</h2>
+          <p>Every command supports both local host audits (default) and external domains, plus <code>--json</code> for CI/SIEM pipelines.</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="code-card">
+            <div class="code-card-head">
+              <span>1-Command Showcase &amp; Local Audit</span>
+              <button class="copy-btn" data-copy="netra demo">Copy</button>
+            </div>
+            <pre><span class="comment"># Full 4-step showcase (safe preview mode)</span>
+netra demo
+
+<span class="comment"># Instant local laptop threat audit</span>
+netra
+netra check --json
+
+<span class="comment"># Live btop-style terminal dashboard</span>
+netra top --interval 1.0</pre>
+          </div>
+
+          <div class="code-card">
+            <div class="code-card-head">
+              <span>Baselines, Drift &amp; Safe Alerting</span>
+              <button class="copy-btn" data-copy="netra baseline save --yes && netra compare">Copy</button>
+            </div>
+            <pre><span class="comment"># Lock local or remote baseline</span>
+netra baseline save --yes
+netra baseline save example.com --yes
+
+<span class="comment"># Detect regressions (exit 1 on drift)</span>
+netra compare
+
+<span class="comment"># Safe markdown preview (0 external calls)</span>
+netra notify --repo 404Avinash/Netra_cli
+
+<span class="comment"># Confirmed live dispatch via Swytchcode</span>
+netra notify --repo 404Avinash/Netra_cli --confirm</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture / Swytchcode -->
+    <section id="architecture">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Execution Authority</div>
+          <h2>Why Swytchcode Kernel?</h2>
+          <p><code>netra.py</code> holds zero API tokens or GitHub PATs. Alert dispatches flow through Swytchcode's contract-governed execution kernel.</p>
+        </div>
+
+        <div class="arch-flow">
+          <div class="flow-step">
+            <div class="flow-num">STEP 01</div>
+            <h4>Audit &amp; Compare</h4>
+            <p><code>netra compare</code> detects newly exposed ports or header regressions against locked baselines.</p>
+          </div>
+          <div class="flow-step">
+            <div class="flow-num">STEP 02</div>
+            <h4>Preview Safeguard</h4>
+            <p><code>netra notify</code> renders a Markdown preview with zero network mutations unless <code>--confirm</code> is passed.</p>
+          </div>
+          <div class="flow-step">
+            <div class="flow-num">STEP 03</div>
+            <h4>Wrekenfile Contract</h4>
+            <p>Payload pipes via stdin to <code>swy exec</code>, validated against <code>.swytchcode/tooling.json</code>.</p>
+          </div>
+          <div class="flow-step">
+            <div class="flow-num">STEP 04</div>
+            <h4>Governed Dispatch</h4>
+            <p>Swytchcode injects OAuth credentials in flight with 3x exponential backoff and local audit logging.</p>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <h3>Zero Secret Sprawl</h3>
+            <p>No personal access tokens in code or <code>.env</code> files. OAuth tokens are injected out-of-band.</p>
+          </div>
+          <div class="card">
+            <h3>Least Privilege Whitelist</h3>
+            <p>Only explicitly declared operations (<code>github.issue.create</code>) in <code>.swytchcode/tooling.json</code> can execute.</p>
+          </div>
+          <div class="card">
+            <h3>Resilient &amp; Auditable</h3>
+            <p>Automatic 3-attempt exponential backoff on 429/503 errors with local audit logs via <code>swytchcode audit stats</code>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Security Controls -->
+    <section id="controls">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Monitored Controls</div>
+          <h2>What NETRA_CLI Checks</h2>
+          <p>Weighted scoring across local host network exposure, workspace hygiene, and external perimeter controls.</p>
+        </div>
+
+        <h3 style="margin-bottom: 12px; font-size: 1.05rem;">Local Laptop &amp; Host Guardian</h3>
+        <div class="table-wrap" style="margin-bottom: 28px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Control / Check</th>
+                <th>Inspection Method</th>
+                <th>Criteria</th>
+                <th>Severity</th>
+                <th>Weight</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Exposed Databases &amp; Debuggers</strong></td>
+                <td><code>ss</code> / <code>/proc/net/tcp</code></td>
+                <td>Bound to <code>0.0.0.0</code>, <code>*</code>, or <code>::</code> (Redis 6379, Postgres 5432, Debug 5678/9229)</td>
+                <td><span class="sev sev-high">HIGH / CRIT</span></td>
+                <td>20–40 pts</td>
+              </tr>
+              <tr>
+                <td><strong>Exposed Dev Servers</strong></td>
+                <td><code>ss</code> / <code>/proc/net/tcp</code></td>
+                <td>All-interface listeners on 3000, 4000, 5000, 5173, 8000, 8080</td>
+                <td><span class="sev sev-med">MEDIUM</span></td>
+                <td>10–20 pts</td>
+              </tr>
+              <tr>
+                <td><strong>Outbound Plaintext Leak</strong></td>
+                <td>Active <code>ESTAB</code> conns</td>
+                <td>Outbound plaintext HTTP (80), Telnet (23), or FTP (21)</td>
+                <td><span class="sev sev-med">MEDIUM</span></td>
+                <td>10 pts</td>
+              </tr>
+              <tr>
+                <td><strong>Backdoor / C2 / Miner Ports</strong></td>
+                <td>Sockets &amp; active conns</td>
+                <td>Known suspicious ports (4444, 1337, 3333, 6667, etc.)</td>
+                <td><span class="sev sev-crit">CRITICAL</span></td>
+                <td>30 pts</td>
+              </tr>
+              <tr>
+                <td><strong>SSH Private Key Hygiene</strong></td>
+                <td><code>stat</code> on <code>~/.ssh/id_*</code></td>
+                <td>Permissions wider than <code>0600</code></td>
+                <td><span class="sev sev-high">HIGH</span></td>
+                <td>25 pts</td>
+              </tr>
+              <tr>
+                <td><strong>Workspace Secrets Hygiene</strong></td>
+                <td>Git tracking &amp; scan</td>
+                <td>Untracked / unignored <code>.env</code> files in git repos</td>
+                <td><span class="sev sev-med">MEDIUM</span></td>
+                <td>15 pts</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="margin-bottom: 12px; font-size: 1.05rem;">Remote Perimeter Controls</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Control</th>
+                <th>Verification Method</th>
+                <th>Severity</th>
+                <th>Weight</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>HTTP → HTTPS Redirect</strong></td>
+                <td>Plaintext port 80 probe checking for 301/308 HTTPS redirect</td>
+                <td><span class="sev sev-med">MEDIUM</span></td>
+                <td>25 pts</td>
+              </tr>
+              <tr>
+                <td><strong>TLS Certificate Validity</strong></td>
+                <td>Direct <code>ssl</code> handshake extracting <code>notAfter</code> &amp; remaining days</td>
+                <td><span class="sev sev-high">HIGH</span></td>
+                <td>25 pts</td>
+              </tr>
+              <tr>
+                <td><strong>Strict-Transport-Security</strong></td>
+                <td>RFC 6797 directive check (<code>max-age=0</code> fails)</td>
+                <td><span class="sev sev-med">MEDIUM</span></td>
+                <td>20 pts</td>
+              </tr>
+              <tr>
+                <td><strong>Content-Security-Policy</strong></td>
+                <td>Header presence &amp; non-empty policy verification</td>
+                <td><span class="sev sev-med">MEDIUM</span></td>
+                <td>15 pts</td>
+              </tr>
+              <tr>
+                <td><strong>X-Content-Type-Options</strong></td>
+                <td>Enforces strict <code>nosniff</code> header value</td>
+                <td><span class="sev sev-low">LOW</span></td>
+                <td>10 pts</td>
+              </tr>
+              <tr>
+                <td><strong>Referrer-Policy</strong></td>
+                <td>Verifies header presence and policy definition</td>
+                <td><span class="sev sev-low">LOW</span></td>
+                <td>5 pts</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong style="color: var(--text);">NETRA_CLI</strong> · Built with pure Python stdlib · MIT License
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/404Avinash/Netra_cli" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/404Avinash/Netra_cli/actions" target="_blank" rel="noopener">CI Actions</a>
+        <a href="https://github.com/404Avinash/Netra_cli/issues/1" target="_blank" rel="noopener">Live Issue #1</a>
+        <a href="https://github.com/404Avinash/Netra_cli/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const OUTPUTS = {
+      local: `<span class="t-cyan">  _   _ _____ _____ ____      _       ____ _     ___
+ | \\ | | ____|_   _|  _ \\    / \\     / ___| |   |_ _|
+ |  \\| |  _|   | | | |_) |  / _ \\   | |   | |    | |
+ | |\\  | |___  | | |  _ &lt;  / ___ \\  | |___| |___ | |
+ |_| \\_|_____| |_| |_| \\_\\/_/   \\_\\  \\____|_____|___|</span>
+      <span class="t-dim">Network &amp; Endpoint Threat &amp; Resilience Assessor</span>
+
+ <span class="t-bold">Target:</span> Local Host (developer-laptop | 192.168.1.105)  |  <span class="t-bold">Interface:</span> wlp4s0 (<span class="t-green">▼ 3.45 GB RX</span> / <span class="t-cyan">▲ 2.24 GB TX</span>)
+ <span class="t-bold">Security Score:</span> [<span class="t-red">██████</span><span class="t-dim">░░░░░░░░░░░░░░</span>] <span class="t-red">30/100  (GRADE: F)</span>
+
+┌─────────────────────────────┬────────────────┬────────────┬────────────────────────────────────────────────┐
+│ CATEGORY / CHECK            │ STATUS         │ SEVERITY   │ DETAILS / PROCESS                              │
+├─────────────────────────────┼────────────────┼────────────┼────────────────────────────────────────────────┤
+│ Exposed Port *:3000         │ <span class="t-amber">[ EXPOSED  ]</span>   │   <span class="t-amber">MEDIUM</span>   │ Dev Server (Node/React/Rails) bound to 0.0.0.0 │
+│ Exposed Port *:4000         │ <span class="t-amber">[ EXPOSED  ]</span>   │   <span class="t-amber">MEDIUM</span>   │ Dev Server bound to all interfaces             │
+│ Exposed Port 0.0.0.0:5678   │ <span class="t-red">[ EXPOSED  ]</span>   │     <span class="t-red">HIGH</span>   │ Debugger bound to all interfaces               │
+│ Exposed Port 0.0.0.0:6379   │ <span class="t-red">[ EXPOSED  ]</span>   │     <span class="t-red">HIGH</span>   │ Redis Database bound to all interfaces         │
+│ Localhost Ports (12 active) │ <span class="t-green">[   SAFE   ]</span>   │     <span class="t-dim">INFO</span>   │ 127.0.0.1 (:53 DNS Resolv, :631 CUPS, ...)     │
+│ Outbound Conns (11)         │ <span class="t-green">[  NORMAL  ]</span>   │     <span class="t-dim">INFO</span>   │ All 11 ESTABLISHED conns over TLS (chrome...)  │
+│ Malicious / Backdoor Radar  │ <span class="t-green">[  CLEAN   ]</span>   │     <span class="t-dim">INFO</span>   │ 0 C2/miner ports, 0 SYN floods, 0 plaintext    │
+│ Workspace &amp; SSH Hygiene     │ <span class="t-green">[   PASS   ]</span>   │     <span class="t-dim">INFO</span>   │ SSH keys 0600, no untracked .env leaks         │
+└─────────────────────────────┴────────────────┴────────────┴────────────────────────────────────────────────┘
+ Summary: <span class="t-green">4 Passed</span>, 0 Warnings, <span class="t-red">4 Exposed / Risks</span>`,
+
+      top: `<span class="t-cyan">┌─────────────────────────── NETRA LIVE MONITOR  ──  [Target: localhost] ───────────────────────────┐</span>
+│ <span class="t-bold">Security Score:</span> [<span class="t-red">██████</span><span class="t-dim">░░░░░░░░░░░░░░</span>] <span class="t-red">30/100   GRADE: F</span>      Host: laptop (192.168.1.105)  Audit: 18:30:15 │
+├─────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ <span class="t-bold">NETWORK INTERFACE &amp; BANDWIDTH (wlp4s0)</span>                                                                      │
+│ Rate: <span class="t-green">▼ 42.5 KB/s RX</span>  |  <span class="t-cyan">▲ 18.2 KB/s TX</span>       Total: ▼ 3.45 GB RX  |  ▲ 2.24 GB TX                          │
+├─────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ <span class="t-bold">LISTENING PORTS &amp; EXPOSURE RADAR</span>                                                                            │
+│   <span class="t-red">[ EXPOSED  ]</span>  0.0.0.0:6379 (TCP)  Redis Database (redis-server:1204)                                      │
+│   <span class="t-red">[ EXPOSED  ]</span>  0.0.0.0:5678 (TCP)  Debugger / Service (python3:4812)                                       │
+│   <span class="t-amber">[ EXPOSED  ]</span>  *:3000 (TCP)        Dev Server (Node/React/Rails) (node:9821)                               │
+│   <span class="t-green">[   SAFE   ]</span>  127.0.0.1:5432 (TCP) PostgreSQL Database (postgres:892)                                     │
+├─────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ <span class="t-bold">ACTIVE ESTABLISHED CONNECTIONS (TOP 5)</span>                                                                      │
+│   chrome (pid 3140)    192.168.1.105:48920 -&gt; 142.250.190.46:443 (HTTPS)                                    │
+│   code (pid 4102)      192.168.1.105:51204 -&gt; 20.201.28.151:443 (HTTPS)                                     │
+├─────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ <span class="t-bold">BASELINE DRIFT CONTRACT</span>                                                                                     │
+│     <span class="t-green">✔ BASELINE MATCH: Healthy contract (saved 2026-11-03T18:22:54)</span>                                          │
+├─────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ <span class="t-cyan">HOTKEYS: [r] Refresh Now   [s] Save Baseline Snapshot   [q] Quit</span>                                            │
+│ <span class="t-dim">Live monitoring active (interval: 2.0s) | Press 'q' to quit</span>                                                 │
+<span class="t-cyan">└─────────────────────────────────────────────────────────────────────────────────────────────────────────────┘</span>`,
+
+      remote: `<span class="t-cyan">  _   _ _____ _____ ____      _       ____ _     ___
+ | \\ | | ____|_   _|  _ \\    / \\     / ___| |   |_ _|
+ |  \\| |  _|   | | | |_) |  / _ \\   | |   | |    | |
+ | |\\  | |___  | | |  _ &lt;  / ___ \\  | |___| |___ | |
+ |_| \\_|_____| |_| |_| \\_\\/_/   \\_\\  \\____|_____|___|</span>
+      <span class="t-dim">Network &amp; Endpoint Threat &amp; Resilience Assessor</span>
+
+ <span class="t-bold">Target:</span> https://github.com  |  <span class="t-bold">Timestamp:</span> 2026-11-03T18:23:07Z
+ <span class="t-bold">Security Score:</span> [<span class="t-green">████████████████████</span>] <span class="t-green">100/100  (GRADE: A+)</span>
+
+┌─────────────────────────────┬────────────────┬────────────┬────────────────────────────────────────────────┐
+│ CONTROL                     │ STATUS         │ SEVERITY   │ DETAILS / VALUE                                │
+├─────────────────────────────┼────────────────┼────────────┼────────────────────────────────────────────────┤
+│ HTTP -&gt; HTTPS Redirect      │ <span class="t-green">[   PASS   ]</span>   │     <span class="t-dim">INFO</span>   │ HTTP 301 redirects to HTTPS: https://github... │
+│ TLS Certificate Validity    │ <span class="t-green">[   PASS   ]</span>   │     <span class="t-dim">INFO</span>   │ Valid certificate (85 days left, expires 20... │
+│ Strict-Transport-Security   │ <span class="t-green">[ PRESENT  ]</span>   │     <span class="t-dim">INFO</span>   │ max-age=31536000; includeSubdomains; preload   │
+│ Content-Security-Policy     │ <span class="t-green">[ PRESENT  ]</span>   │     <span class="t-dim">INFO</span>   │ default-src 'none'; base-uri 'self'; child-... │
+│ X-Content-Type-Options      │ <span class="t-green">[ PRESENT  ]</span>   │     <span class="t-dim">INFO</span>   │ nosniff                                        │
+│ Referrer-Policy             │ <span class="t-green">[ PRESENT  ]</span>   │     <span class="t-dim">INFO</span>   │ origin-when-cross-origin, strict-origin-whe... │
+└─────────────────────────────┴────────────────┴────────────┴────────────────────────────────────────────────┘
+ Summary: <span class="t-green">6 Passed</span>, 0 Inconclusive, 0 Failed`,
+
+      compare: `┌─────────────────────────────┬────────────────┬────────────────┬────────────┬──────────┐
+│ CONTROL / PORT              │ BASELINE       │ CURRENT        │ STATUS     │ SEVERITY │
+├─────────────────────────────┼────────────────┼────────────────┼────────────┼──────────┤
+│ Exposed Port 0.0.0.0:6379   │ closed/local   │ <span class="t-red">EXPOSED</span>        │ <span class="t-red">DRIFT</span>      │ <span class="t-red">HIGH</span>     │
+│ Exposed Port *:3000         │ closed/local   │ <span class="t-amber">EXPOSED</span>        │ <span class="t-amber">DRIFT</span>      │ <span class="t-amber">MEDIUM</span>   │
+│ SSH Key Permissions         │ 0600 (PASS)    │ <span class="t-red">wider (FAIL)</span>   │ <span class="t-red">DRIFT</span>      │ <span class="t-red">HIGH</span>     │
+└─────────────────────────────┴────────────────┴────────────────┴────────────┴──────────┘
+
+<span class="t-red">▲ DRIFT DETECTED: 3 host security regression(s) identified! (exit code 1)</span>
+
+<span class="t-bold">Recommended Actions:</span>
+  1. [<span class="t-red">HIGH</span>]   Exposed Port 0.0.0.0:6379: Bind Redis Database to 127.0.0.1 or firewall port 6379.
+  2. [<span class="t-amber">MEDIUM</span>] Exposed Port *:3000: Bind Dev Server to 127.0.0.1.
+  3. [<span class="t-red">HIGH</span>]   SSH Key Permissions: Run 'chmod 600 ~/.ssh/id_*' to secure private keys.`
+    };
+
+    const outputEl = document.getElementById('terminal-output');
+    const tabs = document.querySelectorAll('.term-tab');
+
+    function renderTab(key) {
+      outputEl.innerHTML = `<pre>${OUTPUTS[key]}</pre>`;
+      tabs.forEach((btn) => {
+        const active = btn.dataset.tab === key;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+    }
+    tabs.forEach((btn) => btn.addEventListener('click', () => renderTab(btn.dataset.tab)));
+    renderTab('local');
+
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const text = btn.dataset.copy;
+        try {
+          await navigator.clipboard.writeText(text);
+          const original = btn.textContent;
+          btn.textContent = 'Copied!';
+          btn.classList.add('copied');
+          setTimeout(() => {
+            btn.textContent = original;
+            btn.classList.remove('copied');
+          }, 1800);
+        } catch {
+          btn.textContent = 'Select & Copy';
+        }
+      });
+    });
+  </script>
+</body>
+</html>
